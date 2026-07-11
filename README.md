@@ -6,17 +6,20 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 
 ## Features
 
-- Local chat with `llama3.2` via Ollama
+- Local chat with Ollama models
+- Model selection for `llama3.2`, `qwen2.5:7b`, and `phi3`
 - Gradio web interface
 - Streaming responses
 - System prompt for a concise course tutor persona
 - Week 2 course notes injected as context for relevant questions
+- Basic evaluation logging for response time, answer length, model, and context use
 
 ## Project Structure
 
 ```text
 app.py            # Gradio app and Ollama chat logic
 course_notes.py   # Week 2 course summary and lookup helper
+manual_eval_template.csv  # Manual scoring sheet for model comparison
 requirements.txt  # Python dependencies
 ```
 
@@ -24,7 +27,7 @@ requirements.txt  # Python dependencies
 
 - Python 3.10+
 - Ollama installed and running
-- `llama3.2` pulled locally
+- At least one supported Ollama model pulled locally
 
 Check your local models:
 
@@ -36,6 +39,8 @@ Pull the model if needed:
 
 ```bash
 ollama pull llama3.2
+ollama pull qwen2.5:7b
+ollama pull phi3
 ```
 
 ## Setup
@@ -67,6 +72,23 @@ Explain tool calling in simple terms.
 Why is streaming useful in a chatbot?
 ```
 
+## Evaluation
+
+The app does not use LLM-as-judge. Evaluation is intentionally simple:
+
+- Automatic metrics are written to `eval_log.csv`.
+- Human scores are entered in `manual_eval_template.csv`.
+
+Manual scores use a 1-5 scale:
+
+```text
+Correctness   Is the answer accurate?
+Groundedness  Is it based on the course notes?
+Clarity       Is it easy to understand?
+Conciseness   Is it brief enough?
+Speed         Does it feel responsive?
+```
+
 ## Course Focus
 
 This project practices the main Week 2 concepts:
@@ -77,3 +99,4 @@ This project practices the main Week 2 concepts:
 - Gradio interfaces
 - streaming output
 - lightweight context injection
+- local model selection
