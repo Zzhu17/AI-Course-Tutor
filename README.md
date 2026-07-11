@@ -1,6 +1,6 @@
 # AI Course Tutor
 
-A local Gradio chatbot for reviewing Week 2 of the LLM Engineering course.
+A local Gradio chatbot for reviewing Weeks 2-4 of the LLM Engineering course.
 
 The app uses Ollama through an OpenAI-compatible client, so it runs without an OpenAI API key.
 
@@ -11,7 +11,7 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 - Gradio web interface
 - Streaming responses
 - System prompt for a concise course tutor persona
-- Week 2 course notes injected as context for relevant questions
+- Week 2-4 course notes injected as context for relevant questions
 - Basic evaluation logging for response time, answer length, model, and context use
 - Evaluation results shown in the UI
 
@@ -19,7 +19,7 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 
 ```text
 app.py            # Gradio app and Ollama chat logic
-course_notes.py   # Week 2 course summary and lookup helper
+course_notes.py   # Week 2-4 course summaries and lookup helper
 manual_eval_template.csv  # Manual scoring sheet for model comparison
 requirements.txt  # Python dependencies
 ```
@@ -68,9 +68,13 @@ http://127.0.0.1:7860
 
 ```text
 What did we learn in Week 2?
+What did we learn in Week 3?
+What did we learn in Week 4?
 How does Gradio help build AI apps?
 Explain tool calling in simple terms.
 Why is streaming useful in a chatbot?
+What is model selection?
+How do tokenizers work?
 ```
 
 ## Evaluation
