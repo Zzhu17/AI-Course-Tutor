@@ -13,6 +13,7 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 - System prompt for a concise course tutor persona
 - Week 2 course notes injected as context for relevant questions
 - Basic evaluation logging for response time, answer length, model, and context use
+- Evaluation results shown in the UI
 
 ## Project Structure
 
@@ -77,6 +78,7 @@ Why is streaming useful in a chatbot?
 The app does not use LLM-as-judge. Evaluation is intentionally simple:
 
 - Automatic metrics are written to `eval_log.csv`.
+- Recent automatic metrics are shown in the Gradio UI.
 - Human scores are entered in `manual_eval_template.csv`.
 
 Manual scores use a 1-5 scale:
