@@ -1,6 +1,6 @@
 # AI Course Tutor
 
-A local RAG chatbot for reviewing Weeks 2-5 of the LLM Engineering course.
+A local RAG chatbot for reviewing Weeks 2-5 of the LLM Engineering course, with Week 6 fine-tuning preparation materials.
 
 The app uses Ollama through an OpenAI-compatible client, so it runs without an OpenAI API key.
 
@@ -16,14 +16,18 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 - Retrieved course context shown in the UI
 - Basic evaluation logging for response time, answer length, retrieved chunks, and top similarity
 - Evaluation results shown in the UI
+- Fine-tuning tone guide, 50 ideal Q&A examples, and a manual rubric for future LoRA training
 
 ## Project Structure
 
 ```text
-app.py            # Gradio app and Ollama chat logic
-course_notes.py   # Week 2-5 structured course documents
-ingest.py         # Builds rag_index.json from course documents
-rag.py            # Embedding, retrieval, and context formatting
+app.py                         # Gradio app and Ollama chat logic
+course_notes.py                # Week 2-5 structured course documents
+ingest.py                      # Builds rag_index.json from course documents
+rag.py                         # Embedding, retrieval, and context formatting
+fine_tuning/tutor_tone.md      # Target tutor behavior for future LoRA fine-tuning
+fine_tuning/tutor_sft_examples.jsonl  # 50 ideal Q&A examples in chat format
+fine_tuning/evaluation_rubric.md      # Manual rubric for tone and teaching quality
 manual_eval_template.csv  # Manual scoring sheet for model comparison
 requirements.txt  # Python dependencies
 ```
@@ -103,6 +107,24 @@ Conciseness            Is it brief enough?
 Speed                  Does it feel responsive?
 ```
 
+The fine-tuning rubric in `fine_tuning/evaluation_rubric.md` focuses on behavior quality:
+
+- tone consistency
+- pedagogical structure
+- correction quality
+- groundedness
+- conciseness
+
+## Fine-Tuning Preparation
+
+Week 6 prepares the project for fine-tuning, but it does not fine-tune a model yet.
+
+The current plan is:
+
+1. Keep RAG responsible for course knowledge.
+2. Use fine-tuning later for stable tutor behavior, tone, and answer structure.
+3. Use `fine_tuning/tutor_sft_examples.jsonl` as the starting dataset for Week 7 open-source LoRA fine-tuning.
+
 ## Course Focus
 
 This project practices these LLM Engineering concepts:
@@ -114,3 +136,5 @@ This project practices these LLM Engineering concepts:
 - vector retrieval
 - RAG context injection
 - retrieval and answer evaluation
+- fine-tuning data design
+- tutor behavior evaluation
