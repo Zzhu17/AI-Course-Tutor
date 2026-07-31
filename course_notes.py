@@ -242,4 +242,199 @@ they retrieve better, rewrite user queries for better search, and rerank
 retrieved chunks before answering.
 """.strip(),
     },
+    {
+        "id": "week6-day1",
+        "week": 6,
+        "day": 1,
+        "title": "Price Prediction Data Curation",
+        "content": """
+Week 6 Day 1 starts The Price Is Right capstone project. The task is to predict
+product prices from scraped Amazon product data. Students focus on data
+curation, cleaning, deduplication, train/validation/test splits, and avoiding
+data leakage. The core project lesson is that model quality depends heavily on
+clear labels, reliable inputs, and honest evaluation splits.
+""".strip(),
+    },
+    {
+        "id": "week6-day2",
+        "week": 6,
+        "day": 2,
+        "title": "LLM Data Preprocessing",
+        "content": """
+Week 6 Day 2 uses an LLM as a preprocessing tool. Product metadata is rewritten
+into cleaner product summaries before prediction models use it. This is not
+fine-tuning the LLM; it is using an LLM to improve the dataset. The engineering
+idea is that LLMs can help structure messy text before traditional ML, neural
+networks, or other LLM approaches consume it.
+""".strip(),
+    },
+    {
+        "id": "week6-day3",
+        "week": 6,
+        "day": 3,
+        "title": "Baselines and Traditional ML",
+        "content": """
+Week 6 Day 3 builds baselines for price prediction. Students compare simple
+approaches, traditional machine learning, and task-specific metrics such as
+average absolute error. The key lesson is that traditional ML can outperform
+LLMs on structured prediction tasks, so AI engineers should evaluate simple
+baselines before choosing a more complex model.
+""".strip(),
+    },
+    {
+        "id": "week6-day4",
+        "week": 6,
+        "day": 4,
+        "title": "Neural Networks and Frontier LLM Baselines",
+        "content": """
+Week 6 Day 4 compares human guesses, neural networks, and frontier LLMs on the
+same price prediction task. Students examine generalization, held-out test
+performance, and the difference between convincing outputs and measurable
+accuracy. The practical lesson is to compare model families with the same
+metric instead of assuming the newest LLM is best.
+""".strip(),
+    },
+    {
+        "id": "week6-day5",
+        "week": 6,
+        "day": 5,
+        "title": "Frontier Fine-Tuning Results",
+        "content": """
+Week 6 Day 5 fine-tunes a frontier model on price prediction examples and
+analyzes the result. The important conclusion is that fine-tuning is not magic:
+it may improve behavior, format, or narrow skills, but it does not guarantee
+better business metrics. For changing knowledge, RAG is usually a better fit;
+for stable tone and repeated behavior, fine-tuning may be useful.
+""".strip(),
+    },
+    {
+        "id": "week7-day1",
+        "week": 7,
+        "day": 1,
+        "title": "LoRA and QLoRA Foundations",
+        "content": """
+Week 7 Day 1 introduces open-source fine-tuning with LoRA and QLoRA. LoRA
+freezes the base model and trains small adapter matrices. Quantization loads the
+base model in lower precision such as 8-bit or 4-bit to reduce GPU memory.
+QLoRA combines a 4-bit base model with trainable LoRA adapters so students can
+fine-tune open models more cheaply.
+""".strip(),
+    },
+    {
+        "id": "week7-day2",
+        "week": 7,
+        "day": 2,
+        "title": "Base Model Evaluation",
+        "content": """
+Week 7 Day 2 evaluates an unfine-tuned base model before training. Product price
+prediction examples are converted into prompt/completion format, the base model
+generates short completions, and an evaluator extracts numeric prices to measure
+error. The baseline shows how much fine-tuning must improve before it is worth
+the extra training complexity.
+""".strip(),
+    },
+    {
+        "id": "week7-day3",
+        "week": 7,
+        "day": 3,
+        "title": "QLoRA Supervised Fine-Tuning",
+        "content": """
+Week 7 Day 3 runs supervised fine-tuning with Hugging Face Transformers, PEFT,
+bitsandbytes, and TRL SFTTrainer. Students configure LoRA rank, alpha, dropout,
+target modules, batch size, learning rate, sequence length, optimizer, and
+training epochs. Weights and Biases can track training progress, and adapters
+can be pushed to Hugging Face Hub.
+""".strip(),
+    },
+    {
+        "id": "week7-day4",
+        "week": 7,
+        "day": 4,
+        "title": "Understanding Fine-Tuning Results",
+        "content": """
+Week 7 Day 4 focuses on reading fine-tuning results. Training loss, validation
+loss, learning rate, token accuracy, checkpoints, and overfitting signals are
+reviewed. The validation set is used to choose a promising checkpoint, while the
+test set must be saved for final evaluation. Lower training loss alone does not
+prove the model is better.
+""".strip(),
+    },
+    {
+        "id": "week7-day5",
+        "week": 7,
+        "day": 5,
+        "title": "Fine-Tuned Model Evaluation",
+        "content": """
+Week 7 Day 5 loads a base model with a LoRA adapter using PeftModel and evaluates
+the fine-tuned model on a held-out test set. Students compare base model error,
+fine-tuned model error, human baselines, and frontier model baselines. The key
+engineering lesson is that a smaller open-source model can beat a general model
+on a narrow task when data, training, and evaluation are aligned.
+""".strip(),
+    },
+    {
+        "id": "week8-day1",
+        "week": 8,
+        "day": 1,
+        "title": "Modal Deployment and Specialist Agent",
+        "content": """
+Week 8 Day 1 deploys a fine-tuned pricing model with Modal. Students learn local
+versus remote execution, Modal functions and classes, GPU configuration,
+Hugging Face secrets, deployed apps, ephemeral apps, cold starts, warm
+containers, and volumes for model cache. The first SpecialistAgent wraps the
+remote fine-tuned model as a reusable pricing component.
+""".strip(),
+    },
+    {
+        "id": "week8-day2",
+        "week": 8,
+        "day": 2,
+        "title": "RAG Pricer and Ensemble Agent",
+        "content": """
+Week 8 Day 2 builds a RAG pricing agent over a large scraped product dataset.
+SentenceTransformer embeddings and Chroma retrieve similar products, frontier
+LLMs estimate prices with retrieved context, and a neural network plus a
+specialist fine-tuned model provide additional estimates. EnsembleAgent combines
+multiple model outputs to make a stronger prediction.
+""".strip(),
+    },
+    {
+        "id": "week8-day3",
+        "week": 8,
+        "day": 3,
+        "title": "Structured Outputs, ScannerAgent, and MessagingAgent",
+        "content": """
+Week 8 Day 3 introduces structured outputs and notification agents. ScannerAgent
+fetches scraped deals, cleans HTML, builds prompts, and asks an LLM to return
+structured DealSelection data. MessagingAgent sends user notifications through
+Pushover. The engineering lesson is that agent systems need reliable schemas,
+not just free-form text.
+""".strip(),
+    },
+    {
+        "id": "week8-day4",
+        "week": 8,
+        "day": 4,
+        "title": "Tool Calling and Autonomous Planning",
+        "content": """
+Week 8 Day 4 demonstrates agentic AI with tool calling. The LLM is given tools
+such as scanning for bargains, estimating true value, and notifying the user.
+The Python app executes the selected tool calls and returns results to the LLM
+inside a planning loop. The course contrasts fixed workflows with autonomous
+planning and explains why deterministic systems are often safer for early apps.
+""".strip(),
+    },
+    {
+        "id": "week8-day5",
+        "week": 8,
+        "day": 5,
+        "title": "Final Agent App with UI, Memory, and Autonomy",
+        "content": """
+Week 8 Day 5 assembles the final agent application. A Gradio UI displays found
+deals, logs, vector database visualization, and user actions. DealAgentFramework
+coordinates scanner, pricer, ensemble, planner, messenger, memory, background
+threads, and timers. The big lesson is how to turn individual AI components into
+a product-like multi-agent system with memory and repeated operation.
+""".strip(),
+    },
 ]

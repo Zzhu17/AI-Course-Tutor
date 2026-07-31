@@ -5,3 +5,6 @@ __pycache__/
 .gradio/
 eval_log.csv
 rag_index.json
+study_memory.json
+wandb/
+fine_tuning/outputs/

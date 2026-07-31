@@ -1,6 +1,6 @@
 # AI Course Tutor
 
-A local RAG chatbot for reviewing Weeks 2-5 of the LLM Engineering course, with Week 6 fine-tuning preparation materials.
+A local multi-agent RAG tutor for reviewing Weeks 2-8 of the LLM Engineering course, with Week 7 open-source LoRA fine-tuning materials.
 
 The app uses Ollama through an OpenAI-compatible client, so it runs without an OpenAI API key.
 
@@ -12,22 +12,34 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 - JSON-based vector index for course chunks
 - Gradio web interface
 - Streaming responses
+- Learning modes for answers, quizzes, and progress review
 - System prompt for a concise course tutor persona
 - Retrieved course context shown in the UI
 - Basic evaluation logging for response time, answer length, retrieved chunks, and top similarity
 - Evaluation results shown in the UI
-- Fine-tuning tone guide, 50 ideal Q&A examples, and a manual rubric for future LoRA training
+- Study memory saved to `study_memory.json`
+- Fine-tuning tone guide, 50 ideal Q&A examples, a QLoRA training script, adapter test script, and manual rubric
 
 ## Project Structure
 
 ```text
-app.py                         # Gradio app and Ollama chat logic
-course_notes.py                # Week 2-5 structured course documents
+app.py                         # Gradio UI wiring
+agents/                        # Multi-agent framework
+agents/retriever_agent.py      # Retrieves course context through rag.py
+agents/tutor_agent.py          # Streams grounded tutor answers
+agents/quiz_agent.py           # Creates one short quiz from retrieved context
+agents/evaluator_agent.py      # Logs deterministic metrics
+agents/memory_agent.py         # Stores study history and review suggestions
+agents/framework.py            # Orchestrates retrieve, answer, quiz, eval, and memory
+course_notes.py                # Week 2-8 structured course documents
 ingest.py                      # Builds rag_index.json from course documents
 rag.py                         # Embedding, retrieval, and context formatting
 fine_tuning/tutor_tone.md      # Target tutor behavior for future LoRA fine-tuning
 fine_tuning/tutor_sft_examples.jsonl  # 50 ideal Q&A examples in chat format
 fine_tuning/evaluation_rubric.md      # Manual rubric for tone and teaching quality
+fine_tuning/train_qlora.py            # Week 7 style open-source QLoRA training
+fine_tuning/generate_with_adapter.py  # Test a trained LoRA adapter
+requirements-finetune.txt             # Fine-tuning dependencies
 manual_eval_template.csv  # Manual scoring sheet for model comparison
 requirements.txt  # Python dependencies
 ```
@@ -81,12 +93,27 @@ What did we learn in Week 2?
 What did we learn in Week 3?
 What did we learn in Week 4?
 What did we learn in Week 5?
+What did we learn in Week 6?
+What did we learn in Week 7?
+What did we learn in Week 8?
 How does Gradio help build AI apps?
 What is model selection?
 How do tokenizers work?
 What is chunking?
 How should we evaluate RAG?
+What is the difference between RAG and fine-tuning?
+How does a multi-agent system work?
 ```
+
+## Learning Modes
+
+The app uses a small multi-agent framework:
+
+- `Answer`: retrieves course context and streams a grounded tutor response.
+- `Quiz Me`: retrieves course context and creates one short quiz with a reference answer.
+- `Review Progress`: reads `study_memory.json` and suggests what to review next.
+
+This is a deterministic Week 8 style agent system. It does not let an LLM freely choose tools yet; the framework routes by mode so the behavior stays easy to understand.
 
 ## Evaluation
 
@@ -94,6 +121,7 @@ The app does not use LLM-as-judge. Evaluation is intentionally simple:
 
 - Automatic metrics are written to `eval_log.csv`.
 - Recent automatic metrics are shown in the Gradio UI.
+- Low-confidence retrieval is flagged with a deterministic similarity threshold.
 - Human scores are entered in `manual_eval_template.csv`.
 
 Manual scores use a 1-5 scale:
@@ -115,15 +143,35 @@ The fine-tuning rubric in `fine_tuning/evaluation_rubric.md` focuses on behavior
 - groundedness
 - conciseness
 
-## Fine-Tuning Preparation
+## Week 7 Fine-Tuning
 
-Week 6 prepares the project for fine-tuning, but it does not fine-tune a model yet.
+Week 7 adds an open-source LoRA/QLoRA workflow. The goal is to tune tutor behavior, not memorize course content.
 
-The current plan is:
+The recommended design is:
 
 1. Keep RAG responsible for course knowledge.
-2. Use fine-tuning later for stable tutor behavior, tone, and answer structure.
-3. Use `fine_tuning/tutor_sft_examples.jsonl` as the starting dataset for Week 7 open-source LoRA fine-tuning.
+2. Use fine-tuning for stable tutor behavior, tone, correction style, and answer structure.
+3. Evaluate the base model and adapter model with the same manual rubric.
+
+Install fine-tuning dependencies in a GPU environment such as Colab:
+
+```bash
+pip install -r requirements-finetune.txt
+```
+
+Train a small Qwen LoRA adapter:
+
+```bash
+python fine_tuning/train_qlora.py
+```
+
+Test the adapter:
+
+```bash
+python fine_tuning/generate_with_adapter.py "What is the difference between RAG and fine-tuning?"
+```
+
+The default base model is `Qwen/Qwen2.5-1.5B-Instruct`. The adapter output is ignored by git because model artifacts can be large.
 
 ## Course Focus
 
@@ -138,3 +186,5 @@ This project practices these LLM Engineering concepts:
 - retrieval and answer evaluation
 - fine-tuning data design
 - tutor behavior evaluation
+- open-source LoRA/QLoRA training
+- learning-focused multi-agent orchestration

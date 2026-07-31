@@ -40,7 +40,7 @@ def cosine(a, b):
 
 def retrieve(question, top_k=TOP_K):
     query_embedding = embed(question)
-    week_match = re.search(r"\bweek\s*([2-5])\b|\bweek([2-5])\b", question.lower())
+    week_match = re.search(r"\bweek\s*([2-8])\b|\bweek([2-8])\b", question.lower())
     week = int(next(group for group in week_match.groups() if group)) if week_match else None
     chunks = [chunk for chunk in load_index() if week is None or chunk["week"] == week]
     ranked = sorted(
