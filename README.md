@@ -24,9 +24,13 @@ The app uses Ollama through an OpenAI-compatible client, so it runs without an O
 
 ```text
 app.py                         # Gradio UI wiring
+config.py                      # Environment-driven runtime settings
+document_ingest.py             # Loads and chunks .md, .txt, and .pdf course files
+vector_store.py                # JSON and optional Chroma vector store backends
 agents/                        # Multi-agent framework
 agents/retriever_agent.py      # Retrieves course context through rag.py
 agents/tutor_agent.py          # Streams grounded tutor answers
+agents/adapter_tutor_agent.py  # Optional local LoRA adapter inference hook
 agents/quiz_agent.py           # Creates one short quiz from retrieved context
 agents/evaluator_agent.py      # Logs deterministic metrics
 agents/memory_agent.py         # Stores study history and review suggestions
@@ -40,6 +44,10 @@ fine_tuning/evaluation_rubric.md      # Manual rubric for tone and teaching qual
 fine_tuning/train_qlora.py            # Week 7 style open-source QLoRA training
 fine_tuning/generate_with_adapter.py  # Test a trained LoRA adapter
 requirements-finetune.txt             # Fine-tuning dependencies
+requirements-vector.txt               # Optional Chroma dependencies
+tests/                                # Phase 1 and Phase 2 MVP tests
+DEPLOYMENT.md                         # Sharing and deployment notes
+Dockerfile                            # Container entrypoint for the Gradio app
 manual_eval_template.csv  # Manual scoring sheet for model comparison
 requirements.txt  # Python dependencies
 ```
@@ -65,16 +73,37 @@ ollama pull phi3
 ollama pull nomic-embed-text
 ```
 
-## Setup
+## How To Use
+
+### 1. Create The Python Environment
 
 ```bash
 python3.10 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+### 2. Start Ollama
+
+Make sure Ollama is running before using the app. In another terminal:
+
+```bash
+ollama serve
+```
+
+If Ollama is already running, this command may say the port is already in use. That is fine.
+
+### 3. Build The RAG Index
+
+Use the built-in Week 2-8 course summaries:
+
+```bash
 python ingest.py
 ```
 
-## Run
+This creates `rag_index.json`, which is ignored by git because it is a local generated file.
+
+### 4. Run The App
 
 ```bash
 python app.py
@@ -85,6 +114,72 @@ Open the local Gradio URL printed in the terminal, usually:
 ```text
 http://127.0.0.1:7860
 ```
+
+### 5. Use The Learning Modes
+
+- `Answer`: ask a course question. The app retrieves relevant notes and streams a grounded answer.
+- `Quiz Me`: ask for practice on a topic. The app retrieves context and creates one short quiz with a reference answer.
+- `Review Progress`: read your saved study history and suggest what to review next.
+
+For quiz practice:
+
+1. Select `Quiz Me`.
+2. Ask a topic, for example `Quiz me on Week 5 RAG`.
+3. Write your answer in `Your Quiz Answer`.
+4. Click `Got it` or `Need review`.
+5. Check `Study Memory` to see the saved result.
+
+### 6. Review Evaluation Results
+
+The app writes deterministic metrics to `eval_log.csv` and shows them in the UI:
+
+- response time
+- answer length
+- retrieved chunk IDs
+- top similarity score
+- low-confidence retrieval flag
+- mode counts in the dashboard
+
+No LLM-as-judge is used.
+
+### 7. Optional Configuration
+
+Copy `.env.example` to `.env` if you want to customize models, retrieval count, Ollama URL, vector backend, or file paths.
+
+```bash
+cp .env.example .env
+```
+
+Common settings:
+
+```text
+CHAT_MODELS=llama3.2,qwen2.5:7b,phi3
+DEFAULT_MODEL=llama3.2
+EMBED_MODEL=nomic-embed-text
+TOP_K=3
+OLLAMA_URL=http://localhost:11434/v1
+```
+
+## Course Material Ingest
+
+The default index uses the structured summaries in `course_notes.py`. For a more realistic RAG workflow, point ingest at a directory of course files:
+
+```bash
+python ingest.py --source-dir "/Users/zipengzhu/Desktop/LLM Engineer"
+```
+
+Supported file types are `.md`, `.txt`, and `.pdf`. PDF ingest requires `pypdf`.
+
+## Vector Backend
+
+The default retrieval backend is the JSON index because it is transparent and easy to inspect. A Chroma backend is available for a more production-like vector store:
+
+```bash
+pip install -r requirements-vector.txt
+VECTOR_BACKEND=chroma python ingest.py
+```
+
+Use JSON while learning and Chroma when you want persistent vector database behavior closer to Week 8.
 
 ## Example Questions
 
@@ -115,12 +210,47 @@ The app uses a small multi-agent framework:
 
 This is a deterministic Week 8 style agent system. It does not let an LLM freely choose tools yet; the framework routes by mode so the behavior stays easy to understand.
 
+Use `Your Quiz Answer`, then click `Got it` or `Need review` to update study memory without using LLM-as-judge.
+
+## Testing
+
+Run all MVP tests:
+
+```bash
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+The test suite checks:
+
+- Phase 1 MVP features: document ingest, quiz feedback memory, friendly errors, config, README usage docs
+- Phase 2 MVP features: vector store abstraction, evaluation dashboard, adapter hook, deployment docs
+
+For a syntax-only check:
+
+```bash
+python -m py_compile app.py rag.py ingest.py config.py document_ingest.py vector_store.py agents/*.py fine_tuning/*.py tests/*.py
+```
+
+## MVP Architecture
+
+```text
+Gradio UI
+  -> AgentFramework
+    -> RetrieverAgent -> rag.py -> rag_index.json
+    -> TutorAgent -> Ollama chat model
+    -> QuizAgent -> Ollama chat model
+    -> EvaluatorAgent -> eval_log.csv
+    -> MemoryAgent -> study_memory.json
+  -> config.py / .env.example
+```
+
 ## Evaluation
 
 The app does not use LLM-as-judge. Evaluation is intentionally simple:
 
 - Automatic metrics are written to `eval_log.csv`.
 - Recent automatic metrics are shown in the Gradio UI.
+- The evaluation dashboard summarizes run count, low-confidence retrieval count, average latency, average top score, and mode counts.
 - Low-confidence retrieval is flagged with a deterministic similarity threshold.
 - Human scores are entered in `manual_eval_template.csv`.
 
@@ -173,6 +303,12 @@ python fine_tuning/generate_with_adapter.py "What is the difference between RAG 
 
 The default base model is `Qwen/Qwen2.5-1.5B-Instruct`. The adapter output is ignored by git because model artifacts can be large.
 
+Set `ENABLE_ADAPTER_MODEL=true` and `FINETUNED_ADAPTER_PATH=...` to expose a trained local LoRA adapter as a selectable model. If the adapter is missing, the app returns a clear message and keeps the Ollama models usable.
+
+## Deployment
+
+See `DEPLOYMENT.md` for local sharing, Docker, and Hugging Face Spaces notes. Registration is only needed for Hugging Face Spaces, Hugging Face Hub adapter push, or W&B tracking.
+
 ## Course Focus
 
 This project practices these LLM Engineering concepts:
@@ -188,3 +324,6 @@ This project practices these LLM Engineering concepts:
 - tutor behavior evaluation
 - open-source LoRA/QLoRA training
 - learning-focused multi-agent orchestration
+- optional Chroma vector backend
+- optional fine-tuned adapter inference hook
+- MVP deployment documentation

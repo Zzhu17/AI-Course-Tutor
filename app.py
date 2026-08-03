@@ -4,15 +4,14 @@ from agents import AgentFramework
 from agents.evaluator_agent import EVAL_HEADERS
 from agents.framework import MODES
 from agents.memory_agent import MEMORY_HEADERS
+from config import CHAT_MODELS, DEFAULT_MODEL, GRADIO_SHARE
 
-MODELS = ["llama3.2", "qwen2.5:7b", "phi3"]
-DEFAULT_MODEL = "llama3.2"
 RETRIEVED_HEADERS = ["score", "week", "day", "title", "content_preview"]
 framework = AgentFramework()
 
 
 def refresh_eval_tables():
-    return framework.eval_summary(), framework.eval_rows()
+    return framework.eval_summary(), framework.eval_dashboard(), framework.eval_rows()
 
 
 def add_user_message(message, history):
@@ -30,7 +29,20 @@ def stream_answer(history, selected_model, selected_mode):
         )
 
 
-model_selector = gr.Dropdown(MODELS, value=DEFAULT_MODEL, label="Model")
+def record_quiz_feedback(history, quiz_answer, result, selected_model):
+    question = history[-2]["content"] if len(history) >= 2 else ""
+    return framework.record_quiz_feedback(question, quiz_answer, result, selected_model)
+
+
+def mark_quiz_got_it(history, quiz_answer, selected_model):
+    return record_quiz_feedback(history, quiz_answer, "Got it", selected_model)
+
+
+def mark_quiz_needs_review(history, quiz_answer, selected_model):
+    return record_quiz_feedback(history, quiz_answer, "Need review", selected_model)
+
+
+model_selector = gr.Dropdown(CHAT_MODELS, value=DEFAULT_MODEL, label="Model")
 mode_selector = gr.Dropdown(MODES, value="Answer", label="Mode")
 
 with gr.Blocks() as demo:
@@ -42,9 +54,15 @@ with gr.Blocks() as demo:
     retrieved = gr.Dataframe(headers=RETRIEVED_HEADERS, interactive=False, label="Retrieved Context")
     gr.Markdown("## Study Memory")
     study_memory = gr.Dataframe(headers=MEMORY_HEADERS, value=framework.memory_rows, interactive=False)
+    quiz_answer = gr.Textbox(label="Your Quiz Answer")
+    with gr.Row():
+        got_it = gr.Button("Got it")
+        needs_review = gr.Button("Need review")
     message.submit(add_user_message, [message, chatbot], [message, chatbot]).then(
         stream_answer, [chatbot, model_selector, mode_selector], [chatbot, retrieved, study_memory]
     )
+    got_it.click(mark_quiz_got_it, [chatbot, quiz_answer, model_selector], study_memory)
+    needs_review.click(mark_quiz_needs_review, [chatbot, quiz_answer, model_selector], study_memory)
     gr.Markdown("## Evaluation Results")
     refresh = gr.Button("Refresh evaluation results")
     summary = gr.Dataframe(
@@ -52,8 +70,9 @@ with gr.Blocks() as demo:
         value=framework.eval_summary,
         interactive=False
     )
+    dashboard = gr.Dataframe(headers=["metric", "value"], value=framework.eval_dashboard, interactive=False)
     recent = gr.Dataframe(headers=EVAL_HEADERS, value=framework.eval_rows, interactive=False)
-    refresh.click(refresh_eval_tables, outputs=[summary, recent])
+    refresh.click(refresh_eval_tables, outputs=[summary, dashboard, recent])
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(share=GRADIO_SHARE)

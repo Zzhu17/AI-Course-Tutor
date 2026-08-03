@@ -14,6 +14,7 @@ MEMORY_HEADERS = [
     "answer_chars",
     "retrieved_titles",
     "question",
+    "quiz_result",
 ]
 
 
@@ -26,7 +27,7 @@ class MemoryAgent:
     def write(self, rows):
         MEMORY_PATH.write_text(json.dumps(rows, indent=2), encoding="utf-8")
 
-    def remember(self, question, mode, model, reply, chunks):
+    def remember(self, question, mode, model, reply, chunks, quiz_result=""):
         top_score = chunks[0]["score"] if chunks else 0
         detected_week = self.detect_week(question, chunks)
         item = {
@@ -39,6 +40,7 @@ class MemoryAgent:
             "top_similarity_score": round(top_score, 3) if chunks else 0,
             "detected_week": detected_week,
             "answer_chars": len(reply),
+            "quiz_result": quiz_result,
         }
         rows = self.read()
         rows.append(item)
@@ -57,9 +59,28 @@ class MemoryAgent:
                 row.get("answer_chars", ""),
                 " | ".join(row.get("retrieved_titles", [])),
                 row.get("question", ""),
+                row.get("quiz_result", ""),
             ]
             for row in rows
         ]
+
+    def remember_quiz_feedback(self, question, answer, result, model="self-check"):
+        item = {
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "question": question,
+            "mode": "Quiz Feedback",
+            "model": model,
+            "retrieved_chunk_ids": [],
+            "retrieved_titles": [],
+            "top_similarity_score": 0,
+            "detected_week": self.detect_week(question, []),
+            "answer_chars": len(answer),
+            "quiz_result": result,
+        }
+        rows = self.read()
+        rows.append(item)
+        self.write(rows)
+        return item
 
     def review(self):
         rows = self.read()
@@ -72,6 +93,8 @@ class MemoryAgent:
             week = row.get("detected_week") or "unknown"
             week_counts[week] = week_counts.get(week, 0) + 1
             if row.get("mode") == "Quiz Me":
+                quiz_count += 1
+            if row.get("mode") == "Quiz Feedback":
                 quiz_count += 1
 
         least_reviewed = sorted(week_counts.items(), key=lambda item: item[1])[0][0]
@@ -89,4 +112,3 @@ class MemoryAgent:
         if chunks:
             return str(chunks[0].get("week", ""))
         return ""
-

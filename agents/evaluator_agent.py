@@ -2,9 +2,9 @@ import csv
 import time
 from pathlib import Path
 
+from config import LOW_CONFIDENCE_THRESHOLD
 
 EVAL_LOG = Path("eval_log.csv")
-LOW_CONFIDENCE_THRESHOLD = 0.45
 EVAL_HEADERS = [
     "timestamp",
     "model",
@@ -75,3 +75,24 @@ class EvaluatorAgent:
             for model, data in by_model.items()
         ]
 
+    def dashboard(self):
+        if not EVAL_LOG.exists():
+            return [["total_runs", 0], ["low_confidence_runs", 0]]
+        with EVAL_LOG.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        total = len(rows)
+        low_confidence = sum(row.get("low_confidence") == "True" for row in rows)
+        avg_time = sum(float(row.get("response_time_sec") or 0) for row in rows) / total if total else 0
+        avg_score = sum(float(row.get("top_similarity_score") or 0) for row in rows) / total if total else 0
+        modes = {}
+        for row in rows:
+            mode = row.get("mode", "unknown")
+            modes[mode] = modes.get(mode, 0) + 1
+        data = [
+            ["total_runs", total],
+            ["low_confidence_runs", low_confidence],
+            ["avg_response_time_sec", f"{avg_time:.2f}"],
+            ["avg_top_similarity_score", f"{avg_score:.3f}"],
+        ]
+        data.extend([[f"mode_{mode}", count] for mode, count in sorted(modes.items())])
+        return data

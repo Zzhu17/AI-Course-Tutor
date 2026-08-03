@@ -6,5 +6,6 @@ __pycache__/
 eval_log.csv
 rag_index.json
 study_memory.json
+chroma_store/
 wandb/
 fine_tuning/outputs/

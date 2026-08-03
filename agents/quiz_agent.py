@@ -1,5 +1,7 @@
 from openai import OpenAI
 
+from config import OLLAMA_URL
+
 
 SYSTEM_PROMPT = """
 You are a Quiz Agent for an LLM Engineering course tutor.
@@ -11,7 +13,7 @@ Do not invent course details.
 
 class QuizAgent:
     def __init__(self):
-        self.client = OpenAI(api_key="ollama", base_url="http://localhost:11434/v1")
+        self.client = OpenAI(api_key="ollama", base_url=OLLAMA_URL)
 
     def stream(self, question, model, context):
         messages = [
@@ -32,4 +34,3 @@ class QuizAgent:
             delta = chunk.choices[0].delta.content or ""
             reply += delta
             yield reply
-

@@ -1,5 +1,7 @@
 from openai import OpenAI
 
+from config import OLLAMA_URL
+
 
 SYSTEM_PROMPT = """
 You are an AI Course Tutor for the LLM Engineering course.
@@ -13,7 +15,7 @@ Do not invent course details.
 
 class TutorAgent:
     def __init__(self):
-        self.client = OpenAI(api_key="ollama", base_url="http://localhost:11434/v1")
+        self.client = OpenAI(api_key="ollama", base_url=OLLAMA_URL)
 
     def stream(self, question, history, model, context):
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -33,4 +35,3 @@ class TutorAgent:
             delta = chunk.choices[0].delta.content or ""
             reply += delta
             yield reply
-

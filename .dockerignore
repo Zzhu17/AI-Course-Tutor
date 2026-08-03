@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+.DS_Store
+eval_log.csv
+study_memory.json
+rag_index.json
+fine_tuning/outputs
+wandb
+
